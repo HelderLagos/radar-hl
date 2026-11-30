@@ -40,7 +40,7 @@ function supabase(passo, argumentos) {
 }
 
 supabase('Ligar ao projeto', `link --project-ref ${projeto}`);
-supabase('Criar tabelas, Vault e agendamento', 'db push --remote --yes');
+supabase('Criar tabelas, Vault e agendamento', 'db push --remote');
 
 const pasta = mkdtempSync(join(tmpdir(), 'radar-'));
 try {
