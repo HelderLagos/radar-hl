@@ -1,0 +1,188 @@
+/*
+ * Card dentro do YouTube, isolado em shadow root. Segue o tema claro ou escuro do YouTube.
+ * Medidas em px porque o `rem` aqui herdaria o tamanho de fonte do YouTube.
+ */
+:host {
+  all: initial;
+  display: block;
+  margin-top: 12px;
+  --fundo: #ffffff;
+  --texto: #0b0b10;
+  --suave: rgb(11 11 16 / 0.66);
+  --linha: rgb(11 11 16 / 0.16);
+  --realce: rgb(11 11 16 / 0.05);
+  --destaque: #e8174a;
+}
+
+:host([data-tema='escuro']) {
+  --fundo: #0b0b10;
+  --texto: #f5f5f5;
+  --suave: rgb(245 245 245 / 0.64);
+  --linha: rgb(245 245 245 / 0.16);
+  --realce: rgb(245 245 245 / 0.07);
+}
+
+.radar {
+  background: var(--fundo);
+  color: var(--texto);
+  border: 1px solid var(--linha);
+  font: 13px/1.4 Helvetica, 'Helvetica Neue', Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--linha);
+}
+
+header span,
+.nota,
+summary,
+details p,
+li span,
+.vazio {
+  color: var(--suave);
+}
+
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+
+.aviso {
+  padding: 14px;
+}
+
+.aviso .botoes {
+  padding: 12px 0 0;
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.numero {
+  padding: 12px 14px;
+  border-left: 1px solid var(--linha);
+}
+
+.numero:first-child {
+  border-left: 0;
+}
+
+dt {
+  font-size: 12px;
+}
+
+.numero dd {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.numero dd.nota {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.atencao dd:not(.nota) {
+  color: var(--destaque);
+}
+
+details {
+  padding: 10px 14px;
+  border-top: 1px solid var(--linha);
+}
+
+summary {
+  cursor: pointer;
+}
+
+ul {
+  padding: 8px 0 8px 18px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 96px;
+  overflow: auto;
+  padding: 12px 14px;
+  border-top: 1px solid var(--linha);
+}
+
+.tags span:not(.vazio) {
+  padding: 3px 9px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--linha);
+}
+
+.aviso .botoes {
+  border-top: 0;
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 14px;
+  background: transparent;
+  color: var(--texto);
+  border: 1px solid var(--linha);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--realce);
+}
+
+button.principal,
+button.principal:hover:not(:disabled) {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: #f5f5f5;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--texto);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .numero:nth-child(3) {
+    border-left: 0;
+  }
+
+  .numero:nth-child(n + 3) {
+    border-top: 1px solid var(--linha);
+  }
+}

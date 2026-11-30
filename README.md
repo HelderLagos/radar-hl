@@ -3,7 +3,8 @@
 Extensão de Chrome com painel próprio para descobrir tendências de vídeo. Uso pessoal.
 O escopo completo está em [SPEC.md](SPEC.md).
 
-**Estado:** Fase 0 (base). O painel abre com a identidade aplicada e as 7 telas vazias.
+**Estado:** Fase 1. Card na página do vídeo, selo de outlier nas capas, baixar capa e salvar item.
+As telas do painel, fora Configurações, continuam vazias.
 
 ## Instalar no Chrome
 
@@ -21,6 +22,16 @@ pnpm build
 4. Fixe o ícone do Radar HL na barra e clique nele.
 
 Depois de um novo build, clique no botão de recarregar da extensão em `chrome://extensions`.
+
+## Usar
+
+1. Abra o painel em **Configurações**, cole a chave da YouTube Data API v3 e clique em **Salvar e testar chave**.
+2. Recarregue as abas do YouTube.
+
+- **Card:** aparece acima da descrição em `youtube.com/watch`. A página de Shorts não tem card.
+- **Selo:** vezes a mediana do canal e views por hora. Aparece a partir de 3x, com borda vermelha a
+  partir de 10x. Os dois limites mudam em Configurações.
+- **Cota:** o consumo do dia aparece em Configurações. A régua de cada canal fica 24 horas em cache.
 
 ## Desenvolver
 

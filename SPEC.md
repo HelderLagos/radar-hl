@@ -241,3 +241,7 @@ Seis fases, da 0 à 5, cada uma usável sozinha. A numeração bate com a coluna
 - Vitest aprovado para testes, fora da stack original.
 - O repositório no GitHub só é criado quando pedido.
 - Conferir na Fase 4 como o conector personalizado do Claude aceita a autenticação por token.
+- Selo nas capas aparece a partir do limite da seção Fórmulas (3x), ajustável em Configurações. Exige ao menos 5 vídeos na mediana.
+- Pontos da nota de SEO: palavra no título 20, tamanho do título 15, palavra na descrição 20, descrição longa 15, capítulos 15, tags 15.
+- Palavra principal: a primeira tag. Sem tags, a palavra do título que mais se repete na descrição.
+- Formato: link /shorts/ é Short, acima de 3 minutos é longo. Nos demais, vale a lista por formato do canal (UULF e UUSH, não documentadas), com a duração como reserva.

@@ -9,8 +9,9 @@ export default defineConfig({
   manifest: {
     name: 'Radar HL',
     description: 'Tendências de vídeo com sinal cruzado, pauta e roteiro.',
-    // Fase 0: só o painel lateral. Permissões novas entram com a fase que as usa.
-    permissions: ['sidePanel'],
+    // Cada permissão entra com a fase que a usa.
+    permissions: ['sidePanel', 'storage', 'downloads'],
+    host_permissions: ['https://www.googleapis.com/youtube/*', 'https://i.ytimg.com/*'],
     action: { default_title: 'Radar HL' },
   },
 });
