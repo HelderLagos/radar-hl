@@ -3,8 +3,8 @@
 Extensão de Chrome com painel próprio para descobrir tendências de vídeo. Uso pessoal.
 O escopo completo está em [SPEC.md](SPEC.md).
 
-**Estado:** Fase 1. Card na página do vídeo, selo de outlier nas capas, baixar capa e salvar item.
-As telas do painel, fora Configurações, continuam vazias.
+**Estado:** Fase 2. Card no vídeo e no canal, selos nas capas, coleta diária e as telas Radar de
+hoje, Outliers, Concorrentes, Biblioteca e Configurações. Pesquisa e Ideias vêm nas próximas fases.
 
 ## Instalar no Chrome
 
@@ -33,7 +33,7 @@ Depois de um novo build, clique no botão de recarregar da extensão em `chrome:
   partir de 10x. Os dois limites mudam em Configurações.
 - **Cota:** o consumo do dia aparece em Configurações. A régua de cada canal fica 24 horas em cache.
 
-## Coleta no Supabase (Fase 2, em andamento)
+## Coleta no Supabase (Fase 2)
 
 ```powershell
 pnpm exec supabase login
@@ -46,6 +46,10 @@ pnpm publicar
 O segundo comando cria as tabelas, guarda os segredos, publica as funções `coletar` e `radar` e
 agenda a coleta para 7h de Brasília. Ele gera o `RADAR_TOKEN` no `.env` se ainda não existir.
 `pnpm check:funcoes` e `pnpm test:funcoes` precisam do Deno.
+
+Depois de publicar, abra o painel em **Configurações** e preencha **Banco no Supabase** com o
+`SUPABASE_URL` e o `RADAR_TOKEN` do `.env`. Palavras, pesos e **Coletar agora** ficam na mesma tela.
+Para acompanhar um canal, abra a página dele no YouTube e clique em **Monitorar canal**.
 
 ## Desenvolver
 

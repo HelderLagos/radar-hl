@@ -1,8 +1,30 @@
-import { useEffect, useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useEffect, useState, type ComponentType } from 'react';
 import { TELAS, telaDoHash, type Tela } from '../lib/telas';
+import { Banco } from './Banco';
+import { Biblioteca } from './Biblioteca';
+import { Concorrentes } from './Concorrentes';
 import { Configuracoes } from './Configuracoes';
 import { LimiteDeErro } from './LimiteDeErro';
 import { Marca } from './Marca';
+import { Outliers } from './Outliers';
+import { RadarDeHoje } from './RadarDeHoje';
+
+/** Os dados mudam uma vez por dia: 1 minuto de cache basta e evita chamadas repetidas. */
+const consultas = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: false } } });
+
+const CONTEUDO: Partial<Record<Tela['id'], ComponentType>> = {
+  radar: RadarDeHoje,
+  outliers: Outliers,
+  concorrentes: Concorrentes,
+  biblioteca: Biblioteca,
+  configuracoes: () => (
+    <div className="flex max-w-xl flex-col gap-10">
+      <Configuracoes />
+      <Banco />
+    </div>
+  ),
+};
 
 function useTela(): Tela {
   const [tela, setTela] = useState(() => telaDoHash(window.location.hash));
@@ -20,8 +42,10 @@ function useTela(): Tela {
 /** Mesmo painel na aba e no painel lateral. Abaixo de 768 px a navegação vai para o topo. */
 export function Painel() {
   const tela = useTela();
+  const Conteudo = CONTEUDO[tela.id];
 
   return (
+    <QueryClientProvider client={consultas}>
     <div className="grao flex min-h-screen flex-col md:flex-row">
       <aside className="border-b border-linha md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-r md:border-b-0">
         <div className="px-5 py-5">
@@ -59,8 +83,8 @@ export function Painel() {
 
         <main className="flex-1 px-5 py-8 md:px-10">
           <LimiteDeErro key={tela.id}>
-            {tela.id === 'configuracoes' ? (
-              <Configuracoes />
+            {Conteudo ? (
+              <Conteudo />
             ) : (
               <section className="flex flex-col gap-2 border border-dashed border-linha p-6 md:p-10">
                 <p className="text-4xl font-bold text-suave tabular-nums">Fase {tela.fase}</p>
@@ -73,5 +97,6 @@ export function Painel() {
         <footer className="px-5 py-5 text-xs text-suave md:px-10">Radar HL, by Helder Lagos</footer>
       </div>
     </div>
+    </QueryClientProvider>
   );
 }

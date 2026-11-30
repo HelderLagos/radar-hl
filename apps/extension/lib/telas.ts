@@ -45,7 +45,7 @@ export const TELAS = [
   {
     id: 'configuracoes',
     nome: 'Configurações',
-    resumo: 'Chave do YouTube, selos e cota. Nichos, canais e pesos entram nas próximas fases.',
+    resumo: 'Chave do YouTube, selos, banco, palavras monitoradas e pesos do sinal cruzado.',
     vazio: '',
     fase: 1,
   },

@@ -1,5 +1,5 @@
 /** Leitura dos endereços do YouTube. */
-import { idDeVideo, type Pedido } from './tipos';
+import { idDeVideo, refDeCanal, type Pedido, type RefDeCanal } from './tipos';
 
 type PedidoDeVideo = Extract<Pedido, { tipo: 'selos' }>['videos'][number];
 
@@ -25,4 +25,20 @@ export function videoAberto(endereco: string): string | null {
   if (url.pathname !== '/watch') return null;
   const id = idDeVideo.safeParse(url.searchParams.get('v'));
   return id.success ? id.data : null;
+}
+
+/** Canal da página aberta, em qualquer aba dele. */
+export function canalAberto(endereco: string): RefDeCanal | null {
+  const [, primeiro = '', segundo = ''] = new URL(endereco).pathname.split('/');
+  let candidato: unknown = null;
+  if (primeiro === 'channel') candidato = { id: segundo };
+  else if (primeiro.startsWith('@')) {
+    try {
+      candidato = { apelido: decodeURIComponent(primeiro) };
+    } catch {
+      return null;
+    }
+  }
+  const lido = refDeCanal.safeParse(candidato);
+  return lido.success ? lido.data : null;
 }

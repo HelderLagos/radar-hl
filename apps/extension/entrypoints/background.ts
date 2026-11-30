@@ -3,6 +3,7 @@ import { criarCache, type Armazem } from '../lib/cache';
 import { lerConfiguracoes } from '../lib/configuracoes';
 import { criarRegistro } from '../lib/consumo';
 import { criarMotor } from '../lib/motor';
+import { alternarSalvo, chamarRadar, estaSalvo, migrarSalvos } from '../lib/radar';
 import { pedido, type Pedido, type Respostas, type Resultado } from '../lib/tipos';
 import { criarApi } from '../lib/youtube/api';
 import { comoFalha, ErroRadar } from '../lib/youtube/falhas';
@@ -24,7 +25,7 @@ export default defineBackground(() => {
   const motor = criarMotor(api, cache, Date.now);
   cache.limparVencidos().catch((causa: unknown) => console.warn('Radar HL: limpeza do cache falhou.', causa));
 
-  const chaveSalvo = (tipo: string, referencia: string) => `salvo:${tipo}:${referencia}`;
+  migrarSalvos(armazem).catch((causa: unknown) => console.warn('Radar HL: itens salvos ainda não enviados.', causa));
 
   const acoes: { [T in Pedido['tipo']]: (p: Extract<Pedido, { tipo: T }>) => Promise<Respostas[T]> } = {
     card: async ({ id, short }) => {
@@ -47,19 +48,22 @@ export default defineBackground(() => {
       }
       return { resolucao };
     },
-    estaSalvo: async ({ id }) => {
-      const chave = chaveSalvo('video', id);
-      return chave in (await armazem.get([chave]));
-    },
-    alternarSalvo: async ({ item }) => {
-      const chave = chaveSalvo(item.tipo, item.referencia);
-      if (chave in (await armazem.get([chave]))) {
-        await armazem.remove([chave]);
-        return false;
+    estaSalvo: ({ id }) => estaSalvo(armazem, 'video', id),
+    alternarSalvo: ({ item }) => alternarSalvo(armazem, item),
+    paginaDoCanal: async ({ canal }) => {
+      const dados = await motor.canal(canal);
+      // Sem banco o card continua mostrando os números, só não dá para monitorar.
+      let monitorado: boolean | null = null;
+      let avisoDoBanco: string | null = null;
+      try {
+        monitorado = (await chamarRadar(armazem, { acao: 'canal', id: dados.id })).monitorado;
+      } catch (causa) {
+        avisoDoBanco = comoFalha(causa).mensagem;
       }
-      await armazem.set({ [chave]: item });
-      return true;
+      return { ...dados, monitorado, avisoDoBanco };
     },
+    monitorar: async ({ id, titulo, monitorado }) =>
+      (await chamarRadar(armazem, { acao: 'monitorar', id, titulo, monitorado })).monitorado,
     abrirPainel: async () => {
       await browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') + '#/configuracoes' });
       return null;

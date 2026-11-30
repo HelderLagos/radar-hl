@@ -115,6 +115,20 @@ Deno.test('rodada completa grava descoberta, régua, fotos e sinais', async () =
   igual(chamadas.filter((c) => c === 'search').length, 1, 'buscas');
 });
 
+Deno.test('palavra nova é buscada na rodada seguinte do mesmo dia', async () => {
+  const { api, buscar, chamadas } = youtube();
+  const { repo } = bancoFalso();
+  const palavras = [{ termo: 'edição com ia', buscadoEm: null as string | null }];
+  repo.palavrasAtivas = async () => palavras.map((p) => ({ ...p }));
+  repo.marcarBuscada = async (termo, dia) => void (palavras.find((p) => p.termo === termo)!.buscadoEm = dia);
+  const opcoes = { api, repo, buscar, agora: () => AGORA, tempoMaximoMs: 60_000 };
+  await coletar(opcoes);
+  palavras.push({ termo: 'branding', buscadoEm: null });
+  await coletar(opcoes);
+  await coletar(opcoes);
+  igual(chamadas.filter((c) => c === 'search').length, 2);
+});
+
 Deno.test('respeita o teto de cota e avisa', async () => {
   const { api, buscar } = youtube();
   const { estado, repo } = bancoFalso();

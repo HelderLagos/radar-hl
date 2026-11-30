@@ -3,6 +3,7 @@ import type { Cache } from './cache.ts';
 import {
   DURACAO_MAXIMA_SHORT_S,
   engajamento,
+  frequenciaSemanal,
   horasDesde,
   mediana,
   outlier,
@@ -10,7 +11,7 @@ import {
   type Formato,
 } from './formulas.ts';
 import { notaSeo } from './seo.ts';
-import type { Base, Card, Selo } from './tipos.ts';
+import type { Base, Card, RefDeCanal, ResumoDoCanal, Selo } from './tipos.ts';
 import type { Api, Video } from './youtube/api.ts';
 import { ErroRadar } from './youtube/falhas.ts';
 import { playlistDeEnvios, playlistPorFormato } from './youtube/nao-oficial.ts';
@@ -181,6 +182,35 @@ export function criarMotor(api: Api, cache: Cache, agora: () => number) {
   return {
     /** Formato e régua de cada vídeo. A coleta diária usa a mesma regra do card. */
     classificar,
+
+    /** Números da página do canal: medianas por formato, frequência e vídeos de destaque. */
+    async canal(ref: RefDeCanal): Promise<ResumoDoCanal> {
+      const canal = await api.canal(ref);
+      if (!canal) throw new ErroRadar('nao_encontrado', 'O YouTube não encontrou este canal.');
+      const par = (formato: Formato) => ({ canalId: canal.id, formato });
+      const bases = await obterBases([par('longo'), par('short')]);
+      const regua = (formato: Formato): Base => {
+        const { mediana, amostra, coletadoEm } = bases.get(chaveDoPar(par(formato)))!;
+        return { mediana, amostra, coletadoEm };
+      };
+      let envios: string[] = [];
+      try {
+        envios = await api.itensDaPlaylist(playlistDeEnvios(canal.id), 50);
+      } catch (causa) {
+        if (!ehNaoEncontrado(causa)) throw causa;
+      }
+      const videos = [...(await obterVideos(envios)).values()].filter((v) => !v.aoVivo);
+      return {
+        ...canal,
+        longo: regua('longo'),
+        short: regua('short'),
+        porSemana: frequenciaSemanal(videos.map((v) => v.publicadoEm), agora()),
+        melhores: videos
+          .flatMap((v) => (v.views === null ? [] : [{ id: v.id, titulo: v.titulo, views: v.views }]))
+          .sort((a, b) => b.views - a.views)
+          .slice(0, 3),
+      };
+    },
 
     async card(id: string, short: boolean): Promise<Card> {
       const video = (await obterVideos([id])).get(id);

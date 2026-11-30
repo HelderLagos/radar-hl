@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
-import { videoAberto } from '../../lib/pagina';
+import { canalAberto, videoAberto } from '../../lib/pagina';
 import { Card } from './Card';
+import { CardDoCanal } from './CardDoCanal';
 import estilos from './card.css?inline';
 import { iniciarSelos } from './selos';
 
@@ -13,9 +15,34 @@ export default defineContentScript({
   },
 });
 
-/** Mantém um card acima da descrição enquanto houver um vídeo aberto, sobrevivendo à navegação interna. */
+interface Alvo {
+  /** Identifica o que está aberto: mudou, o card é refeito. */
+  chave: string;
+  /** Seletor do elemento antes do qual o card entra. */
+  antesDe: string;
+  conteudo: () => ReactNode;
+}
+
+function alvoAtual(): Alvo | null {
+  const id = videoAberto(location.href);
+  // `bottom-row` é o bloco da descrição.
+  if (id) {
+    return { chave: id, antesDe: 'ytd-watch-metadata #bottom-row', conteudo: () => <Card key={id} id={id} short={false} /> };
+  }
+  const canal = canalAberto(location.href);
+  if (!canal) return null;
+  const chave = 'id' in canal ? canal.id : canal.apelido;
+  return {
+    chave,
+    // Abas e grade do canal: o card fica logo acima, depois do cabeçalho.
+    antesDe: 'ytd-browse[page-subtype="channels"]:not([hidden]) ytd-two-column-browse-results-renderer',
+    conteudo: () => <CardDoCanal key={chave} canal={canal} />,
+  };
+}
+
+/** Mantém o card do vídeo ou do canal aberto, sobrevivendo à navegação interna. */
 function iniciarCard(ctx: ContentScriptContext): void {
-  let montado: { id: string; host: HTMLElement; raiz: Root } | null = null;
+  let montado: { chave: string; host: HTMLElement; raiz: Root } | null = null;
   let agendado = false;
 
   const desmontar = () => {
@@ -25,12 +52,11 @@ function iniciarCard(ctx: ContentScriptContext): void {
   };
 
   const sincronizar = () => {
-    const id = videoAberto(location.href);
-    if (montado && montado.id !== id) desmontar();
-    if (!id) return;
-    // `bottom-row` é o bloco da descrição.
-    const descricao = document.querySelector('ytd-watch-metadata #bottom-row');
-    if (!descricao) return;
+    const alvo = alvoAtual();
+    if (montado && montado.chave !== alvo?.chave) desmontar();
+    if (!alvo) return;
+    const referencia = document.querySelector(alvo.antesDe);
+    if (!referencia) return;
 
     if (!montado) {
       const host = document.createElement('radar-hl-card');
@@ -41,12 +67,12 @@ function iniciarCard(ctx: ContentScriptContext): void {
       const conteudo = document.createElement('div');
       sombra.append(conteudo);
       const raiz = createRoot(conteudo);
-      montado = { id, host, raiz };
-      raiz.render(<Card key={id} id={id} short={false} />);
+      montado = { chave: alvo.chave, host, raiz };
+      raiz.render(alvo.conteudo());
     }
     const tema = document.documentElement.hasAttribute('dark') ? 'escuro' : 'claro';
     if (montado.host.dataset.tema !== tema) montado.host.dataset.tema = tema;
-    if (montado.host.nextElementSibling !== descricao) descricao.before(montado.host);
+    if (montado.host.nextElementSibling !== referencia) referencia.before(montado.host);
   };
 
   const agendar = () => {

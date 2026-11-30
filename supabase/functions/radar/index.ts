@@ -1,7 +1,7 @@
 /** Leitura e gravação do painel e da extensão, protegida pelo token pessoal. */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { diaDaCota } from '../../../apps/extension/lib/consumo.ts';
-import { pedidoRadar, type PedidoRadar } from '../_shared/pedidos.ts';
+import { pedidoRadar, type PedidoRadar } from '../../../apps/extension/lib/pedidos.ts';
 import { exigir } from '../_shared/repositorio.ts';
 import { banco, responder, servir } from '../_shared/servidor.ts';
 
@@ -90,6 +90,20 @@ async function atender(db: SupabaseClient, p: PedidoRadar): Promise<unknown> {
     }
     case 'remover':
       exigir('remover', await db.from('saved_items').delete().match({ tipo: p.tipo, referencia: p.referencia }));
+      return null;
+    case 'salvo': {
+      const linhas = exigir(
+        'conferir salvo',
+        await db.from('saved_items').select('referencia').match({ tipo: p.tipo, referencia: p.referencia }),
+      );
+      return (linhas ?? []).length > 0;
+    }
+    case 'pesos': {
+      const linhas = exigir('ler pesos', await db.from('settings').select('valor').eq('chave', 'pesos'));
+      return linhas?.[0]?.valor ?? null;
+    }
+    case 'gravarPesos':
+      exigir('gravar pesos', await db.from('settings').upsert({ chave: 'pesos', valor: p.pesos }));
       return null;
     case 'palavras':
       return exigir('ler palavras', await db.from('keywords').select('termo, nicho, ativo').order('id'));

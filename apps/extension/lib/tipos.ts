@@ -69,6 +69,24 @@ export const CONFIGURACOES_PADRAO: Configuracoes = {
   seloDestaqueEm: 10,
 };
 
+/** Como o endereço identifica o canal: `/channel/UC...` ou `/@apelido`. */
+export const refDeCanal = z.union([
+  z.object({ id: z.string().regex(/^UC[\w-]{22}$/) }),
+  z.object({ apelido: z.string().min(2).max(100) }),
+]);
+export type RefDeCanal = z.infer<typeof refDeCanal>;
+
+export interface ResumoDoCanal {
+  id: string;
+  titulo: string;
+  inscritos: number | null;
+  longo: Base;
+  short: Base;
+  /** Vídeos publicados por semana, estimado pelos envios recentes. */
+  porSemana: number | null;
+  melhores: { id: string; titulo: string; views: number }[];
+}
+
 export const itemSalvo = z.object({
   tipo: z.enum(['video', 'capa']),
   referencia: idDeVideo,
@@ -91,6 +109,8 @@ export const pedido = z.discriminatedUnion('tipo', [
   z.object({ tipo: z.literal('baixarCapa'), id: idDeVideo }),
   z.object({ tipo: z.literal('estaSalvo'), id: idDeVideo }),
   z.object({ tipo: z.literal('alternarSalvo'), item: itemSalvo }),
+  z.object({ tipo: z.literal('paginaDoCanal'), canal: refDeCanal }),
+  z.object({ tipo: z.literal('monitorar'), id: z.string(), titulo: z.string(), monitorado: z.boolean() }),
   z.object({ tipo: z.literal('abrirPainel') }),
   z.object({ tipo: z.literal('testarChave') }),
   z.object({ tipo: z.literal('limparCache') }),
@@ -105,6 +125,8 @@ export interface Respostas {
   baixarCapa: { resolucao: string };
   estaSalvo: boolean;
   alternarSalvo: boolean;
+  paginaDoCanal: ResumoDoCanal & { monitorado: boolean | null; avisoDoBanco: string | null };
+  monitorar: boolean;
   abrirPainel: null;
   testarChave: null;
   limparCache: number;

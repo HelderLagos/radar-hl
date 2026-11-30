@@ -116,8 +116,11 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
     avisos: [],
   };
 
-  // 1. Descoberta: uma vez por dia.
-  if (!(await repo.etapaConcluida(dia, 'descoberta'))) {
+  // 1. Descoberta: uma vez por dia, e de novo quando entra uma palavra ainda não buscada hoje.
+  const faltaBuscar = async () =>
+    (await repo.palavrasAtivas()).slice(0, BUSCAS_POR_DIA).some((p) => p.buscadoEm !== dia) &&
+    !(await repo.etapaConcluida(dia, 'busca_esgotada'));
+  if (!(await repo.etapaConcluida(dia, 'descoberta')) || (await faltaBuscar())) {
     const palavras = await repo.palavrasAtivas();
     const termos = palavras.map((p) => p.termo);
     const origem = new Map<string, { origens: Set<string>; termos: Set<string> }>();
@@ -140,7 +143,6 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
     const emAlta = await api.emAlta('BR');
     emAlta.forEach((v) => anotar(v.id, 'em_alta'));
 
-    let buscaEsgotada = false;
     const pendentes = palavras.filter((p) => p.buscadoEm !== dia);
     const jaFeitas = palavras.length - pendentes.length;
     for (const { termo } of pendentes.slice(0, Math.max(0, BUSCAS_POR_DIA - jaFeitas))) {
@@ -152,7 +154,7 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
         // A cota de busca é separada: sem ela, o resto da coleta continua.
         if (!(causa instanceof ErroRadar && causa.codigo === 'cota_esgotada')) throw causa;
         resumo.avisos.push('Cota de busca do dia esgotada');
-        buscaEsgotada = true;
+        await repo.concluirEtapa(dia, 'busca_esgotada', {});
         break;
       }
       ids.forEach((id) => anotar(id, 'busca', termo));
@@ -179,8 +181,7 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
     }
     await repo.gravarSinais(dia, sinais);
 
-    const faltouBusca = (await repo.palavrasAtivas()).slice(0, BUSCAS_POR_DIA).some((p) => p.buscadoEm !== dia);
-    if (!faltouBusca || buscaEsgotada) await repo.concluirEtapa(dia, 'descoberta', { videos: resumo.videosNovos });
+    if (!(await faltaBuscar())) await repo.concluirEtapa(dia, 'descoberta', { videos: resumo.videosNovos });
 
     async function salvar(videos: Video[]) {
       if (!videos.length) return;

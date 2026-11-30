@@ -157,6 +157,20 @@ export function criarApi({ buscar, chave, registrarConsumo }: Dependencias) {
       return items.map(paraVideo);
     },
 
+    /** Um canal pelo ID ou pelo apelido (`@nome`). */
+    async canal(ref: { id: string } | { apelido: string }): Promise<Canal | null> {
+      const filtro: Record<string, string> = 'id' in ref ? { id: ref.id } : { forHandle: ref.apelido };
+      const { items } = await chamar('channels', { part: 'snippet,statistics', ...filtro }, respostaCanais);
+      const achado = items[0];
+      if (!achado) return null;
+      const { id, snippet, statistics } = achado;
+      return {
+        id,
+        titulo: snippet.title,
+        inscritos: statistics.hiddenSubscriberCount ? null : (statistics.subscriberCount ?? null),
+      };
+    },
+
     async canais(ids: readonly string[]): Promise<Canal[]> {
       const saida: Canal[] = [];
       for (let inicio = 0; inicio < ids.length; inicio += LOTE_MAXIMO) {

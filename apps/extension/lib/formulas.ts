@@ -49,3 +49,13 @@ export function duracaoEmSegundos(iso: string): number | null {
   const [, d, h, m, s] = partes;
   return Number(d ?? 0) * 86400 + Number(h ?? 0) * 3600 + Number(m ?? 0) * 60 + Number(s ?? 0);
 }
+
+/**
+ * Vídeos por semana, contando do envio mais antigo da amostra até agora, com no mínimo 1 semana.
+ * Canal parado há tempos aparece com frequência baixa.
+ */
+export function frequenciaSemanal(publicacoes: readonly string[], agora: number): number | null {
+  if (publicacoes.length < 2) return null;
+  const maisAntiga = Math.min(...publicacoes.map((p) => Date.parse(p)));
+  return publicacoes.length / Math.max((agora - maisAntiga) / (7 * 86_400_000), 1);
+}

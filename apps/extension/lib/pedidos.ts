@@ -36,6 +36,18 @@ export const pedidoRadar = z.discriminatedUnion('acao', [
     }),
   }),
   z.object({ acao: z.literal('remover'), tipo: z.enum(['video', 'capa', 'canal']), referencia }),
+  z.object({ acao: z.literal('salvo'), tipo: z.enum(['video', 'capa', 'canal']), referencia }),
+  z.object({ acao: z.literal('pesos') }),
+  z.object({
+    acao: z.literal('gravarPesos'),
+    pesos: z.object({
+      trends: z.number().min(0).max(100),
+      outliers: z.number().min(0).max(100),
+      autocomplete: z.number().min(0).max(100),
+      reddit: z.number().min(0).max(100),
+      tiktok: z.number().min(0).max(100),
+    }),
+  }),
   z.object({ acao: z.literal('palavras') }),
   z.object({
     acao: z.literal('gravarPalavra'),
