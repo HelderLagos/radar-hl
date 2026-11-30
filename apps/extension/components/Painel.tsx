@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TELAS, telaDoHash, type Tela } from '../lib/telas';
 import { Configuracoes } from './Configuracoes';
+import { LimiteDeErro } from './LimiteDeErro';
 import { Marca } from './Marca';
 
 function useTela(): Tela {
@@ -57,14 +58,16 @@ export function Painel() {
         </header>
 
         <main className="flex-1 px-5 py-8 md:px-10">
-          {tela.id === 'configuracoes' ? (
-            <Configuracoes />
-          ) : (
-            <section className="flex flex-col gap-2 border border-dashed border-linha p-6 md:p-10">
-              <p className="text-4xl font-bold text-suave tabular-nums">Fase {tela.fase}</p>
-              <p className="max-w-md text-sm md:text-base">{tela.vazio}</p>
-            </section>
-          )}
+          <LimiteDeErro key={tela.id}>
+            {tela.id === 'configuracoes' ? (
+              <Configuracoes />
+            ) : (
+              <section className="flex flex-col gap-2 border border-dashed border-linha p-6 md:p-10">
+                <p className="text-4xl font-bold text-suave tabular-nums">Fase {tela.fase}</p>
+                <p className="max-w-md text-sm md:text-base">{tela.vazio}</p>
+              </section>
+            )}
+          </LimiteDeErro>
         </main>
 
         <footer className="px-5 py-5 text-xs text-suave md:px-10">Radar HL, by Helder Lagos</footer>
