@@ -40,10 +40,13 @@ async function atender(db: SupabaseClient, p: PedidoRadar): Promise<unknown> {
       };
     }
     case 'outliers': {
+      const limites = exigir('ler limites', await db.from('settings').select('valor').eq('chave', 'limites'));
       let consulta = db
         .from('videos_metricas')
         .select('*')
         .gte('outlier', 3)
+        .gte('views', Number(limites?.[0]?.valor?.views_minimas ?? 10_000))
+        .or('portugues.is.true,monitorado.is.true')
         .gte('publicado_em', diasAtras(p.dias))
         .order('outlier', { ascending: false })
         .limit(60);

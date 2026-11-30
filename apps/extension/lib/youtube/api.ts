@@ -20,6 +20,8 @@ const respostaVideos = z.object({
         channelTitle: z.string().default(''),
         publishedAt: z.string(),
         liveBroadcastContent: z.string().default('none'),
+        defaultAudioLanguage: z.string().optional(),
+        defaultLanguage: z.string().optional(),
       }),
       statistics: z.object({ viewCount: contagem, likeCount: contagem, commentCount: contagem }).default({}),
       contentDetails: z.object({ duration: z.string().default('P0D') }).default({ duration: 'P0D' }),
@@ -64,6 +66,8 @@ export interface Video {
   canalId: string;
   canal: string;
   publicadoEm: string;
+  /** Idioma declarado pelo canal, o do áudio na frente. */
+  idioma: string | null;
   /** Transmissão ao vivo ou agendada. */
   aoVivo: boolean;
   duracaoS: number | null;
@@ -139,6 +143,7 @@ export function criarApi({ buscar, chave, registrarConsumo }: Dependencias) {
     canalId: snippet.channelId,
     canal: snippet.channelTitle,
     publicadoEm: snippet.publishedAt,
+    idioma: snippet.defaultAudioLanguage ?? snippet.defaultLanguage ?? null,
     aoVivo: snippet.liveBroadcastContent !== 'none',
     duracaoS: duracaoEmSegundos(contentDetails.duration),
     views: statistics.viewCount ?? null,

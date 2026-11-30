@@ -8,7 +8,7 @@ export function Outliers() {
   const [nicho, setNicho] = useState('');
   const [inscritos, setInscritos] = useState<Inscritos>('');
   const [dias, setDias] = useState(7);
-  const [formato, setFormato] = useState<Formato>('');
+  const [formato, setFormato] = useState<Formato>('longo');
   const palavras = useRadar({ acao: 'palavras' });
   const nichos = [...new Set((palavras.data ?? []).map((p) => p.nicho).filter(Boolean))];
   const consulta = useRadar({
@@ -48,7 +48,7 @@ export function Outliers() {
       <Consulta consulta={consulta}>
         {(videos) =>
           videos.length === 0 ? (
-            <Aviso>Nenhum vídeo com 3x ou mais nestes filtros.</Aviso>
+            <Aviso>Nenhum vídeo em português com 3x ou mais e ao menos 10 mil views nestes filtros.</Aviso>
           ) : (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-5 gap-y-8">
               {videos.map((video) => (

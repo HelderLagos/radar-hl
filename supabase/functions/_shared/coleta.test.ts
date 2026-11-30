@@ -2,6 +2,7 @@
 import { criarApi } from '../../../apps/extension/lib/youtube/api.ts';
 import { coletar, diaDoRadar, termosDoVideo, type Repositorio } from './coleta.ts';
 import { tokenValido } from './servidor.ts';
+import { comecoDoTermo, pontuarSugestoes } from './sinal-autocomplete.ts';
 
 function igual(recebido: unknown, esperado: unknown, nome = '') {
   const [a, b] = [JSON.stringify(recebido), JSON.stringify(esperado)];
@@ -16,7 +17,7 @@ function youtube() {
   const buscar = (async (entrada: string) => {
     const url = new URL(entrada);
     if (url.hostname === 'suggestqueries.google.com') {
-      return Response.json([url.searchParams.get('q'), ['edição com ia', 'edicao com ia grátis', 'outra coisa']]);
+      return Response.json([url.searchParams.get('q'), ['outra coisa', 'edicao com ia grátis', 'edição com ia']]);
     }
     if (url.pathname === '/feeds/videos.xml') {
       return new Response(`<feed><entry><yt:videoId>${id('rss')}</yt:videoId></entry></feed>`);
@@ -62,6 +63,8 @@ function bancoFalso() {
     consumo: 0,
     indisponiveis: [] as string[],
     semFoto: [id('sumiu')],
+    semIdioma: [id('antigo')],
+    avaliados: [] as string[],
   };
   const repo: Repositorio = {
     etapaConcluida: async (dia, etapa) => estado.etapas.has(dia + etapa),
@@ -78,6 +81,8 @@ function bancoFalso() {
     gravarReguas: async (reguas) => void estado.reguas.push(...reguas),
     videosSemSnapshot: async () => estado.semFoto.splice(0),
     marcarIndisponiveis: async (ids) => void estado.indisponiveis.push(...ids),
+    videosSemIdioma: async () => estado.semIdioma.splice(0),
+    gravarIdiomas: async (videos) => void estado.avaliados.push(...videos.map((v) => v.id)),
     consumoDoDia: async () => estado.consumo,
     calcularTemas: async () => 1,
   };
@@ -104,7 +109,8 @@ Deno.test('rodada completa grava descoberta, régua, fotos e sinais', async () =
   igual([...estado.videos.keys()].sort(), [id('alta'), id('busca'), id('rss')], 'vídeos');
   igual(estado.videos.get(id('busca'))!.origens, ['busca'], 'origem');
   igual(estado.videos.get(id('busca'))!.termos, ['edição com ia'], 'termos');
-  igual(estado.sinais, [{ tema: 'edição com ia', bruto: 2, normalizado: 0.2 }], 'sinais');
+  igual(estado.sinais, [{ tema: 'edição com ia', bruto: 2, normalizado: 0.9 }], 'sinais');
+  igual(estado.avaliados, [id('antigo')], 'idiomas');
   igual(estado.reguas, [
     { canalId: 'UCcanal', formatos: [{ id: id('busca'), formato: 'longo' }], longo: { mediana: 100, amostra: 5 } },
   ], 'régua');
@@ -127,6 +133,13 @@ Deno.test('palavra nova é buscada na rodada seguinte do mesmo dia', async () =>
   await coletar(opcoes);
   await coletar(opcoes);
   igual(chamadas.filter((c) => c === 'search').length, 2);
+});
+
+Deno.test('autocomplete: começo do termo e posição', () => {
+  igual(comecoDoTermo('claude'), 'clau');
+  igual(comecoDoTermo('redes sociais'), 'redes');
+  igual(pontuarSugestoes('marca', ['mario', 'Marcação']).normalizado, 0.9);
+  igual(pontuarSugestoes('marca', ['mario']), { tema: 'marca', bruto: 0, normalizado: 0 });
 });
 
 Deno.test('respeita o teto de cota e avisa', async () => {

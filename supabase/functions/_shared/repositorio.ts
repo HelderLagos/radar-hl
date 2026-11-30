@@ -1,6 +1,7 @@
 /** O banco por trás da coleta. */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { diaDaCota } from '../../../apps/extension/lib/consumo.ts';
+import { ehPortugues } from '../../../apps/extension/lib/idioma.ts';
 import type { Repositorio } from './coleta.ts';
 
 /** Transforma o erro do Supabase em exceção, com o passo que falhou. */
@@ -78,6 +79,7 @@ export function criarRepositorio(db: SupabaseClient): Repositorio {
               tags: video.tags,
               url_capa: `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
               ao_vivo: video.aoVivo,
+              portugues: ehPortugues(video.idioma, video.titulo, video.descricao),
               indisponivel: false,
               origens: unir(porId.get(video.id)?.origens, origens),
               termos: unir(porId.get(video.id)?.termos, termos),
@@ -183,6 +185,21 @@ export function criarRepositorio(db: SupabaseClient): Repositorio {
     async marcarIndisponiveis(ids) {
       for (const lote of emLotes(ids)) {
         exigir('marcar indisponíveis', await db.from('videos').update({ indisponivel: true }).in('id', lote));
+      }
+    },
+    async videosSemIdioma(quantos) {
+      const linhas = exigir(
+        'ler vídeos sem idioma',
+        await db.from('videos').select('id').is('portugues', null).eq('indisponivel', false).limit(quantos),
+      );
+      return (linhas ?? []).map((l) => l.id as string);
+    },
+    async gravarIdiomas(videos) {
+      for (const portugues of [true, false]) {
+        const ids = videos.filter((v) => ehPortugues(v.idioma, v.titulo, v.descricao) === portugues).map((v) => v.id);
+        for (const lote of emLotes(ids)) {
+          exigir('gravar idioma', await db.from('videos').update({ portugues }).in('id', lote));
+        }
       }
     },
     async consumoDoDia() {

@@ -4,17 +4,17 @@
  */
 import { criarCache, type Armazem } from '../../../apps/extension/lib/cache.ts';
 import { criarMotor } from '../../../apps/extension/lib/motor.ts';
-import { contem, normalizar } from '../../../apps/extension/lib/seo.ts';
+import { contem } from '../../../apps/extension/lib/seo.ts';
 import type { Api, Canal, Video } from '../../../apps/extension/lib/youtube/api.ts';
 import { ErroRadar } from '../../../apps/extension/lib/youtube/falhas.ts';
 import { sugestoes, videosDoRss } from './fontes.ts';
+import { comecoDoTermo, pontuarSugestoes } from './sinal-autocomplete.ts';
 
 export const BUSCAS_POR_DIA = 30;
 /** Acima disto a coleta para de gastar, deixando folga para a extensão. */
 export const TETO_DE_COTA = 8_000;
 const CANAIS_POR_RODADA = 25;
 const SNAPSHOTS_POR_RODADA = 500;
-const SUGESTOES_PARA_NOTA_MAXIMA = 10;
 
 export interface CanalConhecido {
   id: string;
@@ -51,6 +51,9 @@ export interface Repositorio {
   gravarReguas(reguas: Regua[]): Promise<void>;
   videosSemSnapshot(dia: string, publicadoDesde: string, quantos: number): Promise<string[]>;
   marcarIndisponiveis(ids: string[]): Promise<void>;
+  /** Vídeos gravados antes de o idioma ser avaliado. */
+  videosSemIdioma(quantos: number): Promise<string[]>;
+  gravarIdiomas(videos: Video[]): Promise<void>;
   /** Unidades gastas no dia da cota do YouTube. */
   consumoDoDia(): Promise<number>;
   calcularTemas(dia: string): Promise<number>;
@@ -169,18 +172,6 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
     const demais = [...origem.keys()].filter((id) => !gravados.has(id));
     await salvar([...emAlta, ...(await api.videos(demais))]);
 
-    const sinais: { tema: string; bruto: number; normalizado: number }[] = [];
-    for (const { termo } of palavras) {
-      const lista = await sugestoes(termo, buscar);
-      if (lista === null) {
-        resumo.avisos.push(`Autocomplete sem resposta para "${termo}"`);
-        continue;
-      }
-      const quantas = lista.filter((s) => normalizar(s).includes(normalizar(termo))).length;
-      sinais.push({ tema: termo, bruto: quantas, normalizado: Math.min(quantas / SUGESTOES_PARA_NOTA_MAXIMA, 1) });
-    }
-    await repo.gravarSinais(dia, sinais);
-
     if (!(await faltaBuscar())) await repo.concluirEtapa(dia, 'descoberta', { videos: resumo.videosNovos });
 
     async function salvar(videos: Video[]) {
@@ -199,7 +190,26 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
     }
   }
 
-  // 2. Régua dos canais, com a mesma regra de formato e mediana do card. Vale por 3 dias.
+  // 2. Autocomplete: não gasta cota, então é medido em toda rodada.
+  const sinais: { tema: string; bruto: number; normalizado: number }[] = [];
+  for (const { termo } of await repo.palavrasAtivas()) {
+    const lista = await sugestoes(comecoDoTermo(termo), buscar);
+    if (lista === null) resumo.avisos.push(`Autocomplete sem resposta para "${termo}"`);
+    else sinais.push(pontuarSugestoes(termo, lista));
+  }
+  await repo.gravarSinais(dia, sinais);
+
+  // Vídeos antigos ainda sem idioma avaliado.
+  while (temTempo() && (await temCota())) {
+    const ids = await repo.videosSemIdioma(SNAPSHOTS_POR_RODADA);
+    if (!ids.length) break;
+    const videos = await api.videos(ids);
+    await repo.gravarIdiomas(videos);
+    const voltaram = new Set(videos.map((v) => v.id));
+    await repo.marcarIndisponiveis(ids.filter((id) => !voltaram.has(id)));
+  }
+
+  // 3. Régua dos canais, com a mesma regra de formato e mediana do card. Vale por 3 dias.
   let reguasPendentes = true;
   while (temTempo() && (await temCota())) {
     const canais = await repo.canaisSemRegua(desde(3), desde(7), CANAIS_POR_RODADA);
@@ -224,7 +234,7 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
     resumo.canaisAtualizados += canais.length;
   }
 
-  // 3. Foto diária dos vídeos dos últimos 30 dias.
+  // 4. Foto diária dos vídeos dos últimos 30 dias.
   let snapshotsPendentes = true;
   while (temTempo() && (await temCota())) {
     const ids = await repo.videosSemSnapshot(dia, desde(30), SNAPSHOTS_POR_RODADA);
@@ -239,7 +249,7 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
     resumo.snapshots += videos.length;
   }
 
-  // 4. Notas do dia, sempre com o que já existe.
+  // 5. Notas do dia, sempre com o que já existe.
   resumo.temas = await repo.calcularTemas(dia);
   resumo.completa = !reguasPendentes && !snapshotsPendentes && (await repo.etapaConcluida(dia, 'descoberta'));
   if (!(await temCota())) resumo.avisos.push('Teto de cota do dia atingido');

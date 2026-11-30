@@ -248,3 +248,5 @@ Seis fases, da 0 à 5, cada uma usável sozinha. A numeração bate com a coluna
 - Fase 2: cada tema é uma palavra monitorada. Como tema de uma fonte só fica de fora, o autocomplete (sinal A) foi adiantado da Fase 3 para somar ao sinal de outliers (O).
 - O painel e a extensão acessam o banco só pela função `radar`, com um token pessoal. As tabelas têm RLS sem políticas.
 - A nota de velocidade fica para quando houver histórico das primeiras 48 h dos canais.
+- Temas e tela Outliers consideram só vídeos em português (idioma declarado ou estimado pelo texto) com ao menos 10 mil views. Canais monitorados entram sempre. A tela abre nos vídeos longos.
+- Sinal A: posição do termo nas sugestões ao digitar o começo dele (primeira palavra, ou 4 letras). 1ª vale 1, 10ª vale 0,1.
