@@ -53,6 +53,7 @@ export const pedidoRadar = z.discriminatedUnion('acao', [
     acao: z.literal('gravarPalavra'),
     termo: z.string().trim().toLowerCase().min(2).max(80),
     nicho: z.string().trim().max(80).default(''),
+    busca: z.string().trim().toLowerCase().max(80).default(''),
     ativo: z.boolean().default(true),
   }),
   z.object({ acao: z.literal('removerPalavra'), termo: z.string().max(80) }),

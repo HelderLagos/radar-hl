@@ -18,10 +18,10 @@ export async function videosDoRss(canalId: string, buscar: typeof fetch): Promis
   }
 }
 
-/** Sugestões que o YouTube mostra para o termo agora. */
+/** Sugestões que o YouTube mostra nos EUA para o termo agora. */
 export async function sugestoes(termo: string, buscar: typeof fetch): Promise<string[] | null> {
   const url = new URL('https://suggestqueries.google.com/complete/search');
-  url.search = new URLSearchParams({ client: 'firefox', ds: 'yt', hl: 'pt-BR', gl: 'br', q: termo }).toString();
+  url.search = new URLSearchParams({ client: 'firefox', ds: 'yt', hl: 'en', gl: 'us', q: termo }).toString();
   try {
     const resposta = await buscar(url.toString(), { signal: AbortSignal.timeout(8_000) });
     if (!resposta.ok) return null;

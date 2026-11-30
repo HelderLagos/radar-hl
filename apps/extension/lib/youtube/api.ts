@@ -195,7 +195,7 @@ export function criarApi({ buscar, chave, registrarConsumo }: Dependencias) {
       return saida;
     },
 
-    /** IDs dos vídeos mais vistos sobre o termo, publicados desde a data. */
+    /** IDs dos vídeos mais relevantes sobre o termo, publicados desde a data, vistos dos EUA. */
     async buscarVideos(termo: string, publicadosDesde: string): Promise<string[]> {
       const { items } = await chamar(
         'search',
@@ -204,10 +204,10 @@ export function criarApi({ buscar, chave, registrarConsumo }: Dependencias) {
           type: 'video',
           q: termo,
           publishedAfter: publicadosDesde,
-          order: 'viewCount',
-          regionCode: 'BR',
-          relevanceLanguage: 'pt',
-          maxResults: '25',
+          order: 'relevance',
+          regionCode: 'US',
+          relevanceLanguage: 'en',
+          maxResults: '50',
         },
         respostaBusca,
       );

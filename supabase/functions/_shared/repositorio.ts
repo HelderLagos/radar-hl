@@ -30,9 +30,13 @@ export function criarRepositorio(db: SupabaseClient): Repositorio {
     async palavrasAtivas() {
       const linhas = exigir(
         'ler palavras',
-        await db.from('keywords').select('termo, buscado_em').eq('ativo', true).order('id'),
+        await db.from('keywords').select('termo, termo_busca, buscado_em').eq('ativo', true).order('id'),
       );
-      return (linhas ?? []).map((l) => ({ termo: l.termo as string, buscadoEm: l.buscado_em as string | null }));
+      return (linhas ?? []).map((l) => ({
+        termo: l.termo as string,
+        busca: (l.termo_busca as string) || (l.termo as string),
+        buscadoEm: l.buscado_em as string | null,
+      }));
     },
     async marcarBuscada(termo, dia) {
       exigir('marcar busca', await db.from('keywords').update({ buscado_em: dia }).eq('termo', termo));

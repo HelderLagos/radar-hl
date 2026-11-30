@@ -46,7 +46,7 @@ async function atender(db: SupabaseClient, p: PedidoRadar): Promise<unknown> {
         .select('*')
         .gte('outlier', 3)
         .gte('views', Number(limites?.[0]?.valor?.views_minimas ?? 10_000))
-        .or('portugues.is.true,monitorado.is.true')
+        .or('portugues.is.false,monitorado.is.true')
         .gte('publicado_em', diasAtras(p.dias))
         .order('outlier', { ascending: false })
         .limit(60);
@@ -109,11 +109,16 @@ async function atender(db: SupabaseClient, p: PedidoRadar): Promise<unknown> {
       exigir('gravar pesos', await db.from('settings').upsert({ chave: 'pesos', valor: p.pesos }));
       return null;
     case 'palavras':
-      return exigir('ler palavras', await db.from('keywords').select('termo, nicho, ativo').order('id'));
+      return exigir(
+        'ler palavras',
+        await db.from('keywords').select('termo, nicho, ativo, busca:termo_busca').order('id'),
+      );
     case 'gravarPalavra':
       exigir(
         'gravar palavra',
-        await db.from('keywords').upsert({ termo: p.termo, nicho: p.nicho, ativo: p.ativo }, { onConflict: 'termo' }),
+        await db
+          .from('keywords')
+          .upsert({ termo: p.termo, nicho: p.nicho, termo_busca: p.busca, ativo: p.ativo }, { onConflict: 'termo' }),
       );
       return null;
     case 'removerPalavra':

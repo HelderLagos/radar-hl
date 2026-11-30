@@ -69,7 +69,9 @@ function bancoFalso() {
   const repo: Repositorio = {
     etapaConcluida: async (dia, etapa) => estado.etapas.has(dia + etapa),
     concluirEtapa: async (dia, etapa) => void estado.etapas.add(dia + etapa),
-    palavrasAtivas: async () => [{ termo: 'edição com ia', buscadoEm: estado.buscadas.get('edição com ia') ?? null }],
+    palavrasAtivas: async () => [
+      { termo: 'edição com ia', busca: 'edição com ia', buscadoEm: estado.buscadas.get('edição com ia') ?? null },
+    ],
     marcarBuscada: async (termo, dia) => void estado.buscadas.set(termo, dia),
     canaisMonitorados: async () => ['UCmonitorado'],
     gravarCanais: async () => {},
@@ -94,8 +96,13 @@ Deno.test('usa o dia de Brasília', () => {
 });
 
 Deno.test('liga o vídeo ao termo pelo título ou pelas tags, sem acento', () => {
-  const video = { titulo: 'Edicao de video com IA', tags: ['reels'] } as never;
-  igual(termosDoVideo(video, ['edição com ia', 'reels', 'tráfego pago']), ['edição com ia', 'reels']);
+  const video = { titulo: 'AI video editing', tags: ['reels'] } as never;
+  const palavras = [
+    { termo: 'edição com ia', busca: 'ai editing' },
+    { termo: 'reels', busca: 'reels' },
+    { termo: 'tráfego pago', busca: 'paid ads' },
+  ];
+  igual(termosDoVideo(video, palavras), ['edição com ia', 'reels']);
 });
 
 Deno.test('rodada completa grava descoberta, régua, fotos e sinais', async () => {
@@ -124,12 +131,12 @@ Deno.test('rodada completa grava descoberta, régua, fotos e sinais', async () =
 Deno.test('palavra nova é buscada na rodada seguinte do mesmo dia', async () => {
   const { api, buscar, chamadas } = youtube();
   const { repo } = bancoFalso();
-  const palavras = [{ termo: 'edição com ia', buscadoEm: null as string | null }];
+  const palavras = [{ termo: 'edição com ia', busca: 'edição com ia', buscadoEm: null as string | null }];
   repo.palavrasAtivas = async () => palavras.map((p) => ({ ...p }));
   repo.marcarBuscada = async (termo, dia) => void (palavras.find((p) => p.termo === termo)!.buscadoEm = dia);
   const opcoes = { api, repo, buscar, agora: () => AGORA, tempoMaximoMs: 60_000 };
   await coletar(opcoes);
-  palavras.push({ termo: 'branding', buscadoEm: null });
+  palavras.push({ termo: 'branding', busca: 'branding', buscadoEm: null });
   await coletar(opcoes);
   await coletar(opcoes);
   igual(chamadas.filter((c) => c === 'search').length, 2);

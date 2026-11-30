@@ -100,7 +100,7 @@ const respostas = {
   salvo: z.boolean(),
   pesos: pesos.nullable(),
   gravarPesos: z.null(),
-  palavras: z.array(z.object({ termo: z.string(), nicho: z.string(), ativo: z.boolean() })),
+  palavras: z.array(z.object({ termo: z.string(), nicho: z.string(), busca: z.string(), ativo: z.boolean() })),
   gravarPalavra: z.null(),
   removerPalavra: z.null(),
   estado: z.object({

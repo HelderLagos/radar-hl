@@ -27,6 +27,14 @@ export interface VideoGravado {
   termos: string[];
 }
 
+export interface Palavra {
+  /** Nome do tema, como aparece no painel. */
+  termo: string;
+  /** O que é digitado no YouTube lá fora. */
+  busca: string;
+  buscadoEm: string | null;
+}
+
 export interface Regua {
   canalId: string;
   longo?: { mediana: number | null; amostra: number };
@@ -37,7 +45,7 @@ export interface Regua {
 export interface Repositorio {
   etapaConcluida(dia: string, etapa: string): Promise<boolean>;
   concluirEtapa(dia: string, etapa: string, detalhe: unknown): Promise<void>;
-  palavrasAtivas(): Promise<{ termo: string; buscadoEm: string | null }[]>;
+  palavrasAtivas(): Promise<Palavra[]>;
   marcarBuscada(termo: string, dia: string): Promise<void>;
   canaisMonitorados(): Promise<string[]>;
   gravarCanais(canais: Canal[]): Promise<void>;
@@ -79,10 +87,10 @@ export function diaDoRadar(agora: number): string {
   }).format(agora);
 }
 
-/** Termos monitorados que aparecem no título ou nas tags. */
-export function termosDoVideo(video: Video, termos: readonly string[]): string[] {
+/** Temas cuja busca aparece no título ou nas tags. */
+export function termosDoVideo(video: Video, palavras: readonly Pick<Palavra, 'termo' | 'busca'>[]): string[] {
   const texto = [video.titulo, ...video.tags].join(' ');
-  return termos.filter((termo) => contem(texto, termo));
+  return palavras.filter((p) => contem(texto, p.busca)).map((p) => p.termo);
 }
 
 function memoria(): Armazem {
@@ -125,7 +133,6 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
     !(await repo.etapaConcluida(dia, 'busca_esgotada'));
   if (!(await repo.etapaConcluida(dia, 'descoberta')) || (await faltaBuscar())) {
     const palavras = await repo.palavrasAtivas();
-    const termos = palavras.map((p) => p.termo);
     const origem = new Map<string, { origens: Set<string>; termos: Set<string> }>();
     const anotar = (id: string, nome: string, termo?: string) => {
       const atual = origem.get(id) ?? { origens: new Set<string>(), termos: new Set<string>() };
@@ -143,16 +150,16 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
       if (falhas) resumo.avisos.push(`RSS sem resposta em ${falhas} canais`);
     }
 
-    const emAlta = await api.emAlta('BR');
+    const emAlta = await api.emAlta('US');
     emAlta.forEach((v) => anotar(v.id, 'em_alta'));
 
     const pendentes = palavras.filter((p) => p.buscadoEm !== dia);
     const jaFeitas = palavras.length - pendentes.length;
-    for (const { termo } of pendentes.slice(0, Math.max(0, BUSCAS_POR_DIA - jaFeitas))) {
+    for (const { termo, busca } of pendentes.slice(0, Math.max(0, BUSCAS_POR_DIA - jaFeitas))) {
       if (!temTempo()) break;
       let ids: string[];
       try {
-        ids = await api.buscarVideos(termo, desde(7));
+        ids = await api.buscarVideos(busca, desde(7));
       } catch (causa) {
         // A cota de busca é separada: sem ela, o resto da coleta continua.
         if (!(causa instanceof ErroRadar && causa.codigo === 'cota_esgotada')) throw causa;
@@ -182,7 +189,7 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
         videos.map((video) => ({
           video,
           origens: [...(origem.get(video.id)?.origens ?? [])],
-          termos: [...new Set([...(origem.get(video.id)?.termos ?? []), ...termosDoVideo(video, termos)])],
+          termos: [...new Set([...(origem.get(video.id)?.termos ?? []), ...termosDoVideo(video, palavras)])],
         })),
       );
       await repo.gravarSnapshots(dia, videos);
@@ -192,10 +199,10 @@ export async function coletar({ api, repo, buscar, agora, tempoMaximoMs }: Opcoe
 
   // 2. Autocomplete: não gasta cota, então é medido em toda rodada.
   const sinais: { tema: string; bruto: number; normalizado: number }[] = [];
-  for (const { termo } of await repo.palavrasAtivas()) {
-    const lista = await sugestoes(comecoDoTermo(termo), buscar);
+  for (const { termo, busca } of await repo.palavrasAtivas()) {
+    const lista = await sugestoes(comecoDoTermo(busca), buscar);
     if (lista === null) resumo.avisos.push(`Autocomplete sem resposta para "${termo}"`);
-    else sinais.push(pontuarSugestoes(termo, lista));
+    else sinais.push({ ...pontuarSugestoes(busca, lista), tema: termo });
   }
   await repo.gravarSinais(dia, sinais);
 

@@ -250,3 +250,4 @@ Seis fases, da 0 à 5, cada uma usável sozinha. A numeração bate com a coluna
 - A nota de velocidade fica para quando houver histórico das primeiras 48 h dos canais.
 - Temas e tela Outliers consideram só vídeos em português (idioma declarado ou estimado pelo texto) com ao menos 10 mil views. Canais monitorados entram sempre. A tela abre nos vídeos longos.
 - Sinal A: posição do termo nas sugestões ao digitar o começo dele (primeira palavra, ou 4 letras). 1ª vale 1, 10ª vale 0,1.
+- Mudança de rumo pedida pelo dono: o Radar procura o que performou fora do Brasil, para remodelar aqui. Substitui o filtro de português: temas e Outliers excluem vídeos em português. Cada palavra tem uma busca em inglês, feita por relevância (região US, 50 resultados). Em alta e autocomplete também usam os EUA. Selos e cards no YouTube não mudam.

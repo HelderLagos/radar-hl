@@ -132,19 +132,32 @@ function Palavras() {
   const gravar = useGravar();
   const [termo, setTermo] = useState('');
   const [nicho, setNicho] = useState('');
+  const [busca, setBusca] = useState('');
 
   return (
     <section className="flex flex-col gap-3 border-t border-linha pt-8">
       <h2 className="text-xl font-bold">Palavras monitoradas</h2>
-      <p className="text-xs text-suave">A coleta busca até 30 palavras ativas por dia. Cada uma pode virar um tema.</p>
+      <p className="text-xs text-suave">
+        A coleta busca até 30 palavras ativas por dia, fora do Brasil. Cada uma pode virar um tema. Escreva a busca em
+        inglês; sem ela, vale a própria palavra.
+      </p>
       <form
         className="flex flex-wrap gap-2"
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
-          gravar.mutate({ acao: 'gravarPalavra', termo: termo.trim().toLowerCase(), nicho: nicho.trim(), ativo: true }, { onSuccess: () => setTermo('') });
+          gravar.mutate(
+            { acao: 'gravarPalavra', termo: termo.trim().toLowerCase(), nicho: nicho.trim(), busca: busca.trim(), ativo: true },
+            {
+              onSuccess: () => {
+                setTermo('');
+                setBusca('');
+              },
+            },
+          );
         }}
       >
         <input className={campo} aria-label="Palavra" placeholder="Palavra" minLength={2} maxLength={80} required value={termo} onChange={(e) => setTermo(e.target.value)} />
+        <input className={campo} aria-label="Busca em inglês" placeholder="Busca em inglês" maxLength={80} value={busca} onChange={(e) => setBusca(e.target.value)} />
         <input className={campo} aria-label="Nicho" placeholder="Nicho" maxLength={80} value={nicho} onChange={(e) => setNicho(e.target.value)} />
         <button type="submit" className={botao} disabled={gravar.isPending}>Adicionar</button>
       </form>
@@ -155,7 +168,10 @@ function Palavras() {
             {palavras.map((p) => (
               <li key={p.termo} className="flex items-center gap-3 border-t border-linha py-2 text-sm">
                 <input type="checkbox" className="accent-destaque" aria-label={`Ativar ${p.termo}`} checked={p.ativo} onChange={(e) => gravar.mutate({ acao: 'gravarPalavra', ...p, ativo: e.target.checked })} />
-                <span className="flex-1">{p.termo}</span>
+                <span className="flex-1">
+                  {p.termo}
+                  {p.busca && <span className="block text-xs text-suave">busca: {p.busca}</span>}
+                </span>
                 <span className="text-xs text-suave">{p.nicho}</span>
                 <button type="button" className="cursor-pointer text-xs underline" onClick={() => gravar.mutate({ acao: 'removerPalavra', termo: p.termo })}>Remover</button>
               </li>

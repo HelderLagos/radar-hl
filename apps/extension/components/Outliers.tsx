@@ -48,7 +48,7 @@ export function Outliers() {
       <Consulta consulta={consulta}>
         {(videos) =>
           videos.length === 0 ? (
-            <Aviso>Nenhum vídeo em português com 3x ou mais e ao menos 10 mil views nestes filtros.</Aviso>
+            <Aviso>Nenhum vídeo de fora com 3x ou mais e ao menos 10 mil views nestes filtros.</Aviso>
           ) : (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-5 gap-y-8">
               {videos.map((video) => (
