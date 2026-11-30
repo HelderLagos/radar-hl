@@ -1,0 +1,16 @@
+{
+  "name": "radar-hl",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm --filter @radar-hl/extension dev",
+    "build": "pnpm --filter @radar-hl/extension build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "supabase": "^3.4.0"
+  }
+}
