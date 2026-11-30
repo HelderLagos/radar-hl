@@ -1,5 +1,5 @@
 /** Cruza os dados da API com o cache e entrega o que o card e os selos precisam. */
-import type { Cache } from './cache';
+import type { Cache } from './cache.ts';
 import {
   DURACAO_MAXIMA_SHORT_S,
   engajamento,
@@ -8,12 +8,12 @@ import {
   outlier,
   viewsPorHora,
   type Formato,
-} from './formulas';
-import { notaSeo } from './seo';
-import type { Base, Card, Selo } from './tipos';
-import type { Api, Video } from './youtube/api';
-import { ErroRadar } from './youtube/falhas';
-import { playlistDeEnvios, playlistPorFormato } from './youtube/nao-oficial';
+} from './formulas.ts';
+import { notaSeo } from './seo.ts';
+import type { Base, Card, Selo } from './tipos.ts';
+import type { Api, Video } from './youtube/api.ts';
+import { ErroRadar } from './youtube/falhas.ts';
+import { playlistDeEnvios, playlistPorFormato } from './youtube/nao-oficial.ts';
 
 export const VALIDADE_VIDEO_MS = 30 * 60_000;
 export const VALIDADE_BASE_MS = 24 * 3_600_000;
@@ -179,6 +179,9 @@ export function criarMotor(api: Api, cache: Cache, agora: () => number) {
   }
 
   return {
+    /** Formato e régua de cada vídeo. A coleta diária usa a mesma regra do card. */
+    classificar,
+
     async card(id: string, short: boolean): Promise<Card> {
       const video = (await obterVideos([id])).get(id);
       if (!video) throw new ErroRadar('nao_encontrado', 'O YouTube não devolveu dados deste vídeo.');

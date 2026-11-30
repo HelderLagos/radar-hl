@@ -1,5 +1,5 @@
 /** Consumo diário da cota. O dia vira à meia-noite do horário do Pacífico, como no YouTube. */
-import type { Armazem } from './cache';
+import type { Armazem } from './cache.ts';
 
 export interface Consumo {
   dia: string;

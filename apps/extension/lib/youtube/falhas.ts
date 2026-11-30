@@ -1,4 +1,4 @@
-import type { CodigoErro, Falha } from '../tipos';
+import type { CodigoErro, Falha } from '../tipos.ts';
 
 export class ErroRadar extends Error {
   constructor(

@@ -2,8 +2,8 @@
  * Tudo o que depende de comportamento não documentado do YouTube fica aqui,
  * porque pode mudar sem aviso. Quem usa precisa tratar a ausência.
  */
-import type { Formato } from '../formulas';
-import { ErroRadar } from './falhas';
+import type { Formato } from '../formulas.ts';
+import { ErroRadar } from './falhas.ts';
 
 /**
  * Playlists automáticas por formato: `UC...` vira `UULF...` (longos) ou `UUSH...` (Shorts).

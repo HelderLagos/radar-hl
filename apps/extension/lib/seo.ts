@@ -24,7 +24,7 @@ const VAZIAS = new Set(
   ),
 );
 
-function normalizar(texto: string): string {
+export function normalizar(texto: string): string {
   return texto
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -40,7 +40,7 @@ function significativas(texto: string): string[] {
 }
 
 /** Verdadeiro quando todas as palavras relevantes do termo aparecem inteiras no trecho. */
-function contem(trecho: string, termo: string): boolean {
+export function contem(trecho: string, termo: string): boolean {
   const palavras = new Set(normalizar(trecho).split(' '));
   const procuradas = significativas(termo);
   const alvo = procuradas.length ? procuradas : normalizar(termo).split(' ').filter(Boolean);

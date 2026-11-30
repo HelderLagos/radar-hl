@@ -1,7 +1,10 @@
-/** YouTube Data API v3. Só métodos de 1 unidade de cota; `search.list` não é usado. */
+/**
+ * YouTube Data API v3. A extensão usa só métodos de 1 unidade. `search.list`, que tem cota
+ * separada de 100 chamadas por dia, é usado apenas pela coleta diária.
+ */
 import { z } from 'zod';
-import { duracaoEmSegundos } from '../formulas';
-import { ErroRadar } from './falhas';
+import { duracaoEmSegundos } from '../formulas.ts';
+import { ErroRadar } from './falhas.ts';
 
 const contagem = z.coerce.number().int().nonnegative().optional();
 
@@ -26,6 +29,24 @@ const respostaVideos = z.object({
 
 const respostaPlaylist = z.object({
   items: z.array(z.object({ contentDetails: z.object({ videoId: z.string() }) })),
+});
+
+const respostaCanais = z.object({
+  items: z
+    .array(
+      z.object({
+        id: z.string(),
+        snippet: z.object({ title: z.string() }),
+        statistics: z
+          .object({ subscriberCount: contagem, hiddenSubscriberCount: z.boolean().optional() })
+          .default({}),
+      }),
+    )
+    .default([]),
+});
+
+const respostaBusca = z.object({
+  items: z.array(z.object({ id: z.object({ videoId: z.string().optional() }) })),
 });
 
 const respostaErro = z.object({
@@ -56,6 +77,13 @@ export interface Dependencias {
   chave: () => Promise<string>;
   /** Chamado a cada requisição enviada, para o controle de cota. */
   registrarConsumo: (metodo: string, unidades: number) => Promise<void>;
+}
+
+export interface Canal {
+  id: string;
+  titulo: string;
+  /** `null` quando o canal oculta o número. */
+  inscritos: number | null;
 }
 
 export const LOTE_MAXIMO = 50;
@@ -103,7 +131,70 @@ export function criarApi({ buscar, chave, registrarConsumo }: Dependencias) {
     return lido.data;
   }
 
+  const paraVideo = ({ id, snippet, statistics, contentDetails }: z.infer<typeof respostaVideos>['items'][number]): Video => ({
+    id,
+    titulo: snippet.title,
+    descricao: snippet.description,
+    tags: snippet.tags,
+    canalId: snippet.channelId,
+    canal: snippet.channelTitle,
+    publicadoEm: snippet.publishedAt,
+    aoVivo: snippet.liveBroadcastContent !== 'none',
+    duracaoS: duracaoEmSegundos(contentDetails.duration),
+    views: statistics.viewCount ?? null,
+    curtidas: statistics.likeCount ?? null,
+    comentarios: statistics.commentCount ?? null,
+  });
+
   return {
+    /** Vídeos em alta na região. */
+    async emAlta(regiao: string): Promise<Video[]> {
+      const { items } = await chamar(
+        'videos',
+        { part: 'snippet,statistics,contentDetails', chart: 'mostPopular', regionCode: regiao, maxResults: '50' },
+        respostaVideos,
+      );
+      return items.map(paraVideo);
+    },
+
+    async canais(ids: readonly string[]): Promise<Canal[]> {
+      const saida: Canal[] = [];
+      for (let inicio = 0; inicio < ids.length; inicio += LOTE_MAXIMO) {
+        const { items } = await chamar(
+          'channels',
+          { part: 'snippet,statistics', id: ids.slice(inicio, inicio + LOTE_MAXIMO).join(','), maxResults: '50' },
+          respostaCanais,
+        );
+        for (const { id, snippet, statistics } of items) {
+          saida.push({
+            id,
+            titulo: snippet.title,
+            inscritos: statistics.hiddenSubscriberCount ? null : (statistics.subscriberCount ?? null),
+          });
+        }
+      }
+      return saida;
+    },
+
+    /** IDs dos vídeos mais vistos sobre o termo, publicados desde a data. */
+    async buscarVideos(termo: string, publicadosDesde: string): Promise<string[]> {
+      const { items } = await chamar(
+        'search',
+        {
+          part: 'snippet',
+          type: 'video',
+          q: termo,
+          publishedAfter: publicadosDesde,
+          order: 'viewCount',
+          regionCode: 'BR',
+          relevanceLanguage: 'pt',
+          maxResults: '25',
+        },
+        respostaBusca,
+      );
+      return items.flatMap((item) => item.id.videoId ?? []);
+    },
+
     /** Detalhes de vídeos, em lotes de 50. IDs inexistentes ou privados simplesmente não voltam. */
     async videos(ids: readonly string[]): Promise<Video[]> {
       const saida: Video[] = [];
@@ -114,22 +205,7 @@ export function criarApi({ buscar, chave, registrarConsumo }: Dependencias) {
           { part: 'snippet,statistics,contentDetails', id: lote.join(',') },
           respostaVideos,
         );
-        for (const { id, snippet, statistics, contentDetails } of items) {
-          saida.push({
-            id,
-            titulo: snippet.title,
-            descricao: snippet.description,
-            tags: snippet.tags,
-            canalId: snippet.channelId,
-            canal: snippet.channelTitle,
-            publicadoEm: snippet.publishedAt,
-            aoVivo: snippet.liveBroadcastContent !== 'none',
-            duracaoS: duracaoEmSegundos(contentDetails.duration),
-            views: statistics.viewCount ?? null,
-            curtidas: statistics.likeCount ?? null,
-            comentarios: statistics.commentCount ?? null,
-          });
-        }
+        saida.push(...items.map(paraVideo));
       }
       return saida;
     },

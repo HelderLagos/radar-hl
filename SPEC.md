@@ -245,3 +245,6 @@ Seis fases, da 0 à 5, cada uma usável sozinha. A numeração bate com a coluna
 - Pontos da nota de SEO: palavra no título 20, tamanho do título 15, palavra na descrição 20, descrição longa 15, capítulos 15, tags 15.
 - Palavra principal: a primeira tag que não seja o nome do canal. Sem tag útil, a palavra do título que mais se repete na descrição.
 - Formato: link /shorts/ é Short, acima de 3 minutos é longo. Nos demais, vale a lista por formato do canal (UULF e UUSH, não documentadas), com a duração como reserva.
+- Fase 2: cada tema é uma palavra monitorada. Como tema de uma fonte só fica de fora, o autocomplete (sinal A) foi adiantado da Fase 3 para somar ao sinal de outliers (O).
+- O painel e a extensão acessam o banco só pela função `radar`, com um token pessoal. As tabelas têm RLS sem políticas.
+- A nota de velocidade fica para quando houver histórico das primeiras 48 h dos canais.

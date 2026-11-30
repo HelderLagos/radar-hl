@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { Formato } from './formulas';
-import type { NotaSeo } from './seo';
+import type { Formato } from './formulas.ts';
+import type { NotaSeo } from './seo.ts';
 
 export const idDeVideo = z.string().regex(/^[\w-]{11}$/);
 

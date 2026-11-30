@@ -33,6 +33,20 @@ Depois de um novo build, clique no botão de recarregar da extensão em `chrome:
   partir de 10x. Os dois limites mudam em Configurações.
 - **Cota:** o consumo do dia aparece em Configurações. A régua de cada canal fica 24 horas em cache.
 
+## Coleta no Supabase (Fase 2, em andamento)
+
+```powershell
+pnpm exec supabase login
+```
+
+```powershell
+pnpm publicar
+```
+
+O segundo comando cria as tabelas, guarda os segredos, publica as funções `coletar` e `radar` e
+agenda a coleta para 7h de Brasília. Ele gera o `RADAR_TOKEN` no `.env` se ainda não existir.
+`pnpm check:funcoes` e `pnpm test:funcoes` precisam do Deno.
+
 ## Desenvolver
 
 | Comando | O que faz |
