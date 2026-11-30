@@ -202,7 +202,7 @@ export function criarMotor(api: Api, cache: Cache, agora: () => number) {
         outlier: outlier(views, base.mediana),
         base: { mediana: base.mediana, amostra: base.amostra, coletadoEm: base.coletadoEm },
         tags: video.tags,
-        seo: notaSeo(video.titulo, video.descricao, video.tags),
+        seo: notaSeo(video.titulo, video.descricao, video.tags, video.canal),
         aoVivo: video.aoVivo,
       };
     },

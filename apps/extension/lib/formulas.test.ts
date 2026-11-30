@@ -55,6 +55,14 @@ describe('nota de SEO', () => {
     expect(nota.itens.every((item) => !item.ok)).toBe(true);
   });
 
+  it('pula o nome do canal, mesmo escrito errado, ao escolher a palavra principal', () => {
+    const doCanal = ['jonny viccari', 'jonny vicari', 'johnny vicari', 'jonnyviccari'];
+    const nota = notaSeo('Título', '', [...doCanal, 'criação de conteúdo'], 'Jonny Viccari');
+    expect(nota.palavraPrincipal).toBe('criação de conteúdo');
+    expect(notaSeo('Receitas fáceis', '', ['receitas'], 'Receitas da Ana').palavraPrincipal).toBe('receitas');
+    expect(notaSeo('Agência com IA', 'IA na prática', doCanal, 'Jonny Viccari').palavraPrincipal).toBe('agencia');
+  });
+
   it('não casa a palavra dentro de outra', () => {
     const nota = notaSeo('Dia a dia de uma agência', 'Histórias do dia', ['ia']);
     expect(nota.itens.find((i) => i.id === 'palavra-titulo')?.ok).toBe(false);

@@ -47,12 +47,45 @@ function contem(trecho: string, termo: string): boolean {
   return alvo.length > 0 && alvo.every((p) => palavras.has(p));
 }
 
+/** Distância de edição, para reconhecer grafias erradas do nome do canal usadas como tag. */
+function distancia(a: string, b: string): number {
+  let anterior = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const atual = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const troca = anterior[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1);
+      atual.push(Math.min(anterior[j]! + 1, atual[j - 1]! + 1, troca));
+    }
+    anterior = atual;
+  }
+  return anterior[b.length]!;
+}
+
+/** A tag é o nome inteiro do canal, junto ou separado, com até 1 erro por palavra. */
+function ehNomeDoCanal(tag: string, canal: string): boolean {
+  const daTag = normalizar(tag).split(' ');
+  const doCanal = normalizar(canal).split(' ');
+  if (daTag.join('') === doCanal.join('')) return true;
+  return (
+    daTag.length === doCanal.length &&
+    daTag.every((palavra, i) => {
+      const certa = doCanal[i]!;
+      return palavra === certa || (certa.length > 3 && distancia(palavra, certa) <= 1);
+    })
+  );
+}
+
 /**
- * Palavra principal: a primeira tag. Sem tags, a palavra do título que mais se repete
- * na descrição (empate fica com a que vem antes no título).
+ * Palavra principal: a primeira tag que não seja o nome do canal. Sem tag útil, a palavra
+ * do título que mais se repete na descrição (empate fica com a que vem antes no título).
  */
-export function palavraPrincipal(titulo: string, descricao: string, tags: readonly string[]): string | null {
-  const primeiraTag = tags.find((tag) => normalizar(tag));
+export function palavraPrincipal(
+  titulo: string,
+  descricao: string,
+  tags: readonly string[],
+  canal = '',
+): string | null {
+  const primeiraTag = tags.find((tag) => normalizar(tag) && !ehNomeDoCanal(tag, canal));
   if (primeiraTag) return primeiraTag.trim();
   const naDescricao = normalizar(descricao).split(' ');
   let melhor: string | null = null;
@@ -76,8 +109,8 @@ export function temCapitulos(descricao: string): boolean {
   return marcas.length >= 3 && marcas[0] === 0 && marcas.every((t, i) => i === 0 || t > marcas[i - 1]!);
 }
 
-export function notaSeo(titulo: string, descricao: string, tags: readonly string[]): NotaSeo {
-  const palavra = palavraPrincipal(titulo, descricao, tags);
+export function notaSeo(titulo: string, descricao: string, tags: readonly string[], canal = ''): NotaSeo {
+  const palavra = palavraPrincipal(titulo, descricao, tags, canal);
   const caracteres = [...titulo].length;
   const primeiraLinha = descricao.split('\n').find((linha) => linha.trim()) ?? '';
   const itens: ItemSeo[] = [
