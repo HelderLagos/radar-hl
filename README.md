@@ -6,7 +6,19 @@ O escopo completo está em [SPEC.md](SPEC.md).
 **Estado:** Fase 2. Card no vídeo e no canal, selos nas capas, coleta diária e as telas Radar de
 hoje, Outliers, Concorrentes, Biblioteca e Configurações. Pesquisa e Ideias vêm nas próximas fases.
 
-## Instalar no Chrome
+## Instalar em outro computador (Windows)
+
+1. Baixe o repositório e extraia numa pasta fixa. O Chrome lê a extensão dali.
+2. Dê dois cliques em `Instalar.cmd` e siga as perguntas.
+
+Para manter os mesmos dados, informe o `SUPABASE_URL` e o `RADAR_TOKEN` do primeiro computador.
+Para dados separados, informe um projeto novo do Supabase. A extensão não usa login do YouTube:
+em outra conta ou perfil do Chrome, carregue a extensão e preencha Configurações de novo.
+
+Com o Claude Code aberto nesta pasta, peça "instala o Radar" para ser guiado pelo chat.
+`Instalar.cmd --verificar` mostra o que falta, sem gravar nada nem exibir segredos.
+
+## Instalar no Chrome (manual)
 
 ```powershell
 pnpm install

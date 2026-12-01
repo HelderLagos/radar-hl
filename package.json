@@ -11,6 +11,8 @@
     "test": "pnpm -r test",
     "test:funcoes": "deno test --config supabase/functions/deno.json supabase/functions",
     "check:funcoes": "deno check --config supabase/functions/deno.json supabase/functions/coletar/index.ts supabase/functions/radar/index.ts",
+    "instalar": "node scripts/instalar.mjs",
+    "verificar": "node scripts/instalar.mjs --verificar",
     "publicar": "node scripts/publicar.mjs"
   },
   "devDependencies": {

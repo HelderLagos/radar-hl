@@ -30,7 +30,7 @@ const projeto = new URL(url).hostname.split('.')[0];
 
 function supabase(passo, argumentos) {
   console.log(`\n== ${passo}`);
-  const { status } = spawnSync(`pnpm exec supabase ${argumentos}`, {
+  const { status } = spawnSync(`${join('node_modules', '.bin', 'supabase')} ${argumentos}`, {
     cwd: raiz,
     shell: true,
     stdio: 'inherit',
