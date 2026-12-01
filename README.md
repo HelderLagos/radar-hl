@@ -6,17 +6,44 @@ O escopo completo está em [SPEC.md](SPEC.md).
 **Estado:** Fase 2. Card no vídeo e no canal, selos nas capas, coleta diária e as telas Radar de
 hoje, Outliers, Concorrentes, Biblioteca e Configurações. Pesquisa e Ideias vêm nas próximas fases.
 
-## Instalar em outro computador (Windows)
+## Antes de instalar
 
-1. Baixe o repositório e extraia numa pasta fixa. O Chrome lê a extensão dali.
+| Você precisa | Para quê | Custo |
+|---|---|---|
+| Windows e Google Chrome | Rodar a extensão | Grátis |
+| Conta Google | Criar a chave da YouTube Data API. Não precisa ter canal | Grátis |
+| Conta no [Supabase](https://supabase.com) | Guardar os dados do seu Radar | Plano gratuito |
+| 5 a 15 palavras do seu nicho | Dizer o que o Radar procura | |
+| Claude Code (opcional) | Ser guiado pelo chat | Depende do seu plano |
+
+Não tem alguma conta, chave ou projeto? O instalador guia a criação. Cada pessoa usa as próprias contas.
+**Nunca cole chaves, tokens ou senhas no chat, nem mande print com elas.**
+
+## Instalar pelo chat do Claude
+
+Abra o Claude Code no aplicativo do seu computador e cole:
+
+```text
+Quero instalar o Radar HL: https://github.com/HelderLagos/radar-hl
+Baixe o projeto numa pasta fixa do meu computador, leia o README.md e o arquivo
+.claude/skills/instalar-radar/SKILL.md e me guie em português, uma etapa por vez.
+Antes de começar, me diga o que preciso ter e pergunte o que já tenho.
+O que faltar, me ensine a criar. Não peça minhas chaves ou senhas no chat:
+quando chegar nessa parte, me mande abrir o Instalar.cmd.
+Me peça confirmação antes de instalar programas ou publicar algo.
+```
+
+Precisa ser o Claude Code no computador. O chat comum do Claude não acessa suas pastas.
+
+## Instalar sem o Claude (Windows)
+
+1. Clique em **Code**, **Download ZIP** e extraia numa pasta fixa. O Chrome lê a extensão dali.
 2. Dê dois cliques em `Instalar.cmd` e siga as perguntas.
 
-Para manter os mesmos dados, informe o `SUPABASE_URL` e o `RADAR_TOKEN` do primeiro computador.
-Para dados separados, informe um projeto novo do Supabase. A extensão não usa login do YouTube:
-em outra conta ou perfil do Chrome, carregue a extensão e preencha Configurações de novo.
-
-Com o Claude Code aberto nesta pasta, peça "instala o Radar" para ser guiado pelo chat.
 `Instalar.cmd --verificar` mostra o que falta, sem gravar nada nem exibir segredos.
+
+Para usar os mesmos dados em outro computador seu, informe o `SUPABASE_URL` e o `RADAR_TOKEN` do primeiro.
+A extensão não usa login do YouTube: em outro perfil do Chrome, carregue-a e preencha Configurações de novo.
 
 ## Instalar no Chrome (manual)
 

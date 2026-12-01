@@ -148,6 +148,26 @@ function abrir(url) {
   if (windows) spawnSync('explorer.exe', [url]);
 }
 
+async function antesDeComecar() {
+  console.log(`
+== Antes de começar, o que você precisa
+- Windows com Google Chrome e internet.
+- Conta Google, a mesma do Gmail ou do YouTube. Não precisa ter canal.
+- Conta no Supabase, gratuita, em supabase.com. Guarda os dados do seu Radar.
+- Uns 20 minutos, e de 5 a 15 palavras do seu nicho.
+Não precisa criar a chave do YouTube nem o projeto agora, eu guio cada um.
+Suas chaves ficam só neste computador e no seu Supabase. Não mande para ninguém nem cole em chat.`);
+  if (!(await confirmar('Já tem conta Google?'))) {
+    if (await confirmar('Abrir a página para criar?')) abrir('https://accounts.google.com/signup');
+    await perguntar('Enter quando a conta Google estiver pronta.');
+  }
+  if (!(await confirmar('Já tem conta no Supabase?'))) {
+    console.log('Crie com e-mail ou GitHub e, se pedir uma organização, escolha o plano Free.');
+    if (await confirmar('Abrir a página para criar?')) abrir('https://supabase.com/dashboard/sign-up');
+    await perguntar('Enter quando a conta Supabase estiver pronta.');
+  }
+}
+
 async function chaveYoutube() {
   const atual = lerEnv().YOUTUBE_API_KEY;
   if (atual && (await testarYoutube(atual)).ok) return console.log('A chave do YouTube já está funcionando.');
@@ -179,9 +199,14 @@ async function banco() {
   let projeto = projetoDe(lerEnv().SUPABASE_URL ?? '');
   if (!projeto) {
     console.log(`
-Mesmos dados do outro computador: use o endereço do projeto que já existe.
-Dados separados: em supabase.com crie um projeto novo, região São Paulo. Ignore a tela de Next.js.
-O endereço é como https://xxxx.supabase.co, em Project Settings, API.`);
+Primeira vez usando o Radar? Crie um projeto:
+1. Entre no Supabase e clique em New project.
+2. Nome: radar-hl. Em Database password, clique em Generate e guarde a senha com você.
+3. Região: South America (São Paulo). Clique em Create new project e espere terminar.
+4. Se aparecer uma tela com código de Next.js, ignore e feche.
+5. Copie o endereço do projeto (Project URL), como https://xxxx.supabase.co.
+Já usa o Radar em outro computador? Cole o endereço do projeto que já existe.
+Não precisa da chave secreta do Supabase.`);
     if (await confirmar('Abrir o Supabase?')) abrir('https://supabase.com/dashboard/projects');
     while (!projeto) projeto = projetoDe(await perguntar('Endereço do projeto:'));
     gravarEnv('SUPABASE_URL', `https://${projeto}.supabase.co`);
@@ -281,7 +306,11 @@ No Chrome, no perfil em que vai usar o YouTube:
 
 async function instalar() {
   if (!process.stdin.isTTY) throw new Error('Abra o Instalar.cmd com dois cliques, ele precisa fazer perguntas.');
-  console.log('Radar HL, instalador. Pode fechar e rodar de novo quando quiser.\n\n== 1 de 5, dependências');
+  console.log('Radar HL, instalador. Pode fechar e rodar de novo quando quiser.');
+  abrirPerguntador();
+  if (!lerEnv().YOUTUBE_API_KEY || !lerEnv().SUPABASE_URL) await antesDeComecar();
+  perguntador.close();
+  console.log('\n== 1 de 5, dependências');
   exigir(pnpm('install --frozen-lockfile'), 'Falhou ao baixar as dependências. Confira a internet e rode de novo.');
   console.log('\n== 2 de 5, extensão');
   exigir(pnpm('--filter @radar-hl/extension build'), 'A extensão não compilou. Mande o erro acima no chat do Claude.');

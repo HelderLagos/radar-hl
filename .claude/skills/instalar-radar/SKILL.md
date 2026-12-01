@@ -5,8 +5,12 @@ description: Guia a instalação, a atualização e o diagnóstico do Radar HL p
 
 # Instalar o Radar HL
 
+0. Antes de tudo, diga o que é preciso e pergunte o que a pessoa já tem: Windows e Chrome, conta
+   Google, conta gratuita no Supabase e palavras do nicho. Para cada item que faltar, guie a criação
+   passo a passo, uma coisa por vez, em linguagem simples. A pessoa cria as contas e aceita os termos.
+   A chave do YouTube e o projeto no Supabase podem ser criados durante o instalador.
 1. Rode `node scripts/instalar.mjs --verificar`. Se faltar Node, a pessoa deve abrir `Instalar.cmd`.
-2. Pergunte só o que muda o caminho: mesmos dados do outro computador ou banco separado?
+2. Pergunte só o que muda o caminho: primeira vez (banco próprio) ou já usa o Radar em outro computador?
 3. Peça para a pessoa abrir `Instalar.cmd` com dois cliques. Ele faz perguntas e recebe segredos,
    então não o rode por ela. Guie uma etapa por vez.
 4. No fim, rode `--verificar` de novo e confirme com a pessoa o card e os selos no YouTube.
